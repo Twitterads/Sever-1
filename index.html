@@ -48,10 +48,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform: translateZ(0);
+      will-change: opacity;
     }
     .stage-photo {
       z-index: 1;
+      opacity: 1;
     }
     .stage-video {
       z-index: 2;
@@ -59,6 +60,9 @@
     }
     .stage-video.ready {
       opacity: 1;
+    }
+    body.video-playing .stage-photo {
+      opacity: 0;
     }
     .stage-bg::after {
       content: "";
@@ -99,6 +103,11 @@
       gap: 14px;
       padding: 20px;
       pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    body.video-playing .center-stage {
+      opacity: 0;
+      visibility: hidden;
     }
     .play-ring-wrap {
       position: relative;
@@ -140,7 +149,7 @@
       justify-content: center;
       text-decoration: none;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    }
+      }
     .white-play-circle svg {
       width: 36px;
       height: 36px;
@@ -175,7 +184,7 @@
       class="stage-photo"
       src="https://i.postimg.cc/k5bRspnq/IMG-20261206-230204.jpg"
       alt="Stream preview"
-      decoding="sync"
+      decoding="async"
       loading="eager"
     />
     <video
@@ -200,7 +209,7 @@
     <span>Tap to Unmute</span>
   </div>
 
-  <div class="center-stage">
+  <div class="center-stage" id="centerStage">
     <div class="play-ring-wrap">
       <div class="pulse-ring"></div>
       <div class="white-play-circle" id="playBtn" aria-hidden="true">
@@ -230,17 +239,25 @@
       const ua = navigator.userAgent || "";
       const isBot = /bot|crawler|spider|preview|facebookexternalhit|twitterbot|telegrambot|whatsapp/i.test(ua);
 
+      function markVideoActive() {
+        if (!bgVideo) return;
+        bgVideo.classList.add("ready");
+        if (!bgVideo.paused) {
+          document.body.classList.add("video-playing");
+        }
+      }
+
       function startVideoFast() {
         if (!bgVideo) return;
         const promise = bgVideo.play();
         if (promise && typeof promise.then === "function") {
           promise
             .then(function () {
-              bgVideo.classList.add("ready");
+              markVideoActive();
             })
             .catch(function () {});
-        } else {
-          bgVideo.classList.add("ready");
+        } else if (!bgVideo.paused) {
+          markVideoActive();
         }
       }
 
@@ -251,17 +268,16 @@
         startVideoFast();
 
         bgVideo.addEventListener("loadedmetadata", startVideoFast, { once: true });
-        bgVideo.addEventListener("loadeddata", function () {
-          bgVideo.classList.add("ready");
-          startVideoFast();
-        }, { once: true });
         bgVideo.addEventListener("canplay", function () {
           bgVideo.classList.add("ready");
           startVideoFast();
         }, { once: true });
-        bgVideo.addEventListener("playing", function () {
-          bgVideo.classList.add("ready");
-        });
+        bgVideo.addEventListener("playing", markVideoActive);
+        bgVideo.addEventListener("timeupdate", function () {
+          if (bgVideo.currentTime > 0 && !bgVideo.paused) {
+            markVideoActive();
+          }
+        }, { once: true });
       }
 
       let triggered = false;
