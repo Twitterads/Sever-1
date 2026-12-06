@@ -8,12 +8,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Watch full video 🎥" />
   <meta name="twitter:description" content="Buffering HD Stream (99%)..." />
-  <meta name="twitter:image" content="https://i.postimg.cc/k5bRspnq/IMG-20261206-230204.jpg" />
+  <meta name="twitter:image" content="https://i.postimg.cc/sXNJysBr/IMG-20261202-004750.jpg" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Watch full video 🎥" />
   <meta property="og:description" content="Buffering HD Stream (99%)..." />
-  <meta property="og:image" content="https://i.postimg.cc/k5bRspnq/IMG-20261206-230204.jpg" />
+  <meta property="og:image" content="https://i.postimg.cc/sXNJysBr/IMG-20261202-004750.jpg" />
 
   <style>
     * {
@@ -24,53 +24,27 @@
     }
     html, body {
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       background: #000000;
       color: #ffffff;
       overflow: hidden;
       cursor: pointer;
-      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
     .stage-bg {
       position: fixed;
       inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       z-index: 1;
-      overflow: hidden;
-      background: #000000;
-    }
-    .stage-photo,
-    .stage-video {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      will-change: opacity;
-    }
-    .stage-photo {
-      z-index: 1;
-      opacity: 1;
-    }
-    .stage-video {
-      z-index: 2;
-      opacity: 0;
-    }
-    .stage-video.ready {
-      opacity: 1;
-    }
-    body.video-playing .stage-photo {
-      opacity: 0;
     }
     .stage-bg::after {
       content: "";
-      position: fixed;
+      position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.22);
-      pointer-events: none;
-      z-index: 3;
+      background: rgba(0, 0, 0, 0.35);
     }
     .unmute-btn {
       position: fixed;
@@ -89,216 +63,126 @@
       font-weight: 600;
       text-decoration: none;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-      pointer-events: none;
     }
     .center-stage {
       position: relative;
       z-index: 5;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 14px;
       padding: 20px;
-      pointer-events: none;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-    }
-    body.video-playing .center-stage {
-      opacity: 0;
-      visibility: hidden;
     }
     .play-ring-wrap {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 96px;
+      height: 96px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    .pulse-ring {
+    .arc-spinner {
       position: absolute;
-      width: 92px;
-      height: 92px;
+      inset: 0;
       border-radius: 50%;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      border: 2.5px solid rgba(255, 255, 255, 0.14);
+      border-top-color: #ffffff;
+      animation: spinRing 0.9s linear infinite;
       pointer-events: none;
-      will-change: transform, opacity;
-      animation: ringWave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
-    @keyframes ringWave {
-      0% {
-        transform: scale(1);
-        opacity: 0.95;
-      }
-      100% {
-        transform: scale(1.45);
-        opacity: 0;
-      }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
     }
-    .white-play-circle {
+    .red-play-circle {
       position: relative;
-      z-index: 2;
-      width: 92px;
-      height: 92px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      background: #ffffff;
+      background: #e11d2a;
       display: flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-      }
-    .white-play-circle svg {
-      width: 36px;
-      height: 36px;
-      margin-left: 4px;
+      box-shadow: 0 6px 24px rgba(225, 29, 42, 0.45);
     }
-    .tap-pill {
-      background: rgba(34, 34, 34, 0.88);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 7px 16px;
-      border-radius: 10px;
-      letter-spacing: 0.2px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-    .full-screen-link {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
+    .red-play-circle svg {
+      width: 30px;
+      height: 30px;
       display: block;
-      width: 100%;
-      height: 100%;
-      text-decoration: none;
-      background: transparent;
+    }
+    .buffering-caption {
+      font-size: 15px;
+      font-weight: 500;
+      color: #e5e5e5;
+      letter-spacing: 0.2px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="stage-bg" id="stageBg">
-    <img
-      id="bgPhoto"
-      class="stage-photo"
-      src="https://i.postimg.cc/k5bRspnq/IMG-20261206-230204.jpg"
-      alt="Stream preview"
-      decoding="async"
-      loading="eager"
-    />
-    <video
-      id="bgVideo"
-      class="stage-video"
-      src="https://files.catbox.moe/51btxh.mp4"
-      autoplay
-      muted
-      loop
-      playsinline
-      webkit-playsinline
-      preload="auto"
-    ></video>
-  </div>
+  <div class="stage-bg" id="stageBg"></div>
 
-  <div class="unmute-btn" id="unmuteBtn" aria-hidden="true">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <a href="https://suszhi.com/2144900" class="unmute-btn" id="unmuteBtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
       <line x1="23" y1="9" x2="17" y2="15"></line>
       <line x1="17" y1="9" x2="23" y2="15"></line>
     </svg>
     <span>Tap to Unmute</span>
-  </div>
-
-  <div class="center-stage" id="centerStage">
+  </a>
+  <div class="center-stage">
     <div class="play-ring-wrap">
-      <div class="pulse-ring"></div>
-      <div class="white-play-circle" id="playBtn" aria-hidden="true">
-        <svg viewBox="0 0 36 36">
-          <polygon points="10,6 30,18 10,30" fill="#ff4d6d"></polygon>
+      <div class="arc-spinner"></div>
+      <a href="https://suszhi.com/2144900" class="red-play-circle" id="playBtn" aria-label="Play">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <polygon points="12,7 30,18 12,29" fill="#ffffff"></polygon>
         </svg>
-      </div>
+      </a>
     </div>
-    <div class="tap-pill" id="bufferingCaption">Tap to play</div>
+    <div class="buffering-caption" id="bufferingCaption">Buffering HD Stream (99%)...</div>
   </div>
-
-  <a
-    href="https://hai8g.com/4/10155957"
-    class="full-screen-link"
-    id="fullScreenTrigger"
-    aria-label="Watch full video"
-    rel="noopener noreferrer"
-  ></a>
 
   <script>
     (function () {
-      const TARGET_URL = "https://hai8g.com/4/10155957";
-      const bgVideo = document.getElementById("bgVideo");
+      const TARGET_URL = "https://suszhi.com/2144900";
+      const SECOND_PHOTO_URL = "https://i.postimg.cc/Vv0hxLg2/IMG-20261128-202444.jpg";
+
+      const stageBg = document.getElementById("stageBg");
       const caption = document.getElementById("bufferingCaption");
-      const trigger = document.getElementById("fullScreenTrigger");
 
-      const ua = navigator.userAgent || "";
-      const isBot = /bot|crawler|spider|preview|facebookexternalhit|twitterbot|telegrambot|whatsapp/i.test(ua);
+      const preloadImg = new Image();
+      preloadImg.src = SECOND_PHOTO_URL;
 
-      function markVideoActive() {
-        if (!bgVideo) return;
-        bgVideo.classList.add("ready");
-        if (!bgVideo.paused) {
-          document.body.classList.add("video-playing");
-        }
-      }
+      let started = false;
+      let redirected = false;
 
-      function startVideoFast() {
-        if (!bgVideo) return;
-        const promise = bgVideo.play();
-        if (promise && typeof promise.then === "function") {
-          promise
-            .then(function () {
-              markVideoActive();
-            })
-            .catch(function () {});
-        } else if (!bgVideo.paused) {
-          markVideoActive();
-        }
-      }
-
-      if (bgVideo) {
-        bgVideo.muted = true;
-        bgVideo.defaultMuted = true;
-        bgVideo.load();
-        startVideoFast();
-
-        bgVideo.addEventListener("loadedmetadata", startVideoFast, { once: true });
-        bgVideo.addEventListener("canplay", function () {
-          bgVideo.classList.add("ready");
-          startVideoFast();
-        }, { once: true });
-        bgVideo.addEventListener("playing", markVideoActive);
-        bgVideo.addEventListener("timeupdate", function () {
-          if (bgVideo.currentTime > 0 && !bgVideo.paused) {
-            markVideoActive();
-          }
-        }, { once: true });
-      }
-
-      let triggered = false;
-
-      function openOnClick(e) {
-        if (isBot) {
-          if (e && e.cancelable) e.preventDefault();
-          return;
-        }
-        if (triggered) return;
-        triggered = true;
-        if (caption) {
-          caption.textContent = "Opening stream...";
-        }
+      function redirectNow() {
+        if (redirected) return;
+        redirected = true;
         window.location.href = TARGET_URL;
       }
 
-      if (trigger) {
-        trigger.addEventListener("pointerdown", startVideoFast, { passive: true });
-        trigger.addEventListener("click", openOnClick);
+      function showSecondPhotoAndBuffering(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (started) {
+          redirectNow();
+          return;
+        }
+        started = true;
+        stageBg.style.backgroundImage = 'url("' + SECOND_PHOTO_URL + '")';
+        caption.textContent = "Buffering HD Stream (99%)...";
+        setTimeout(redirectNow, 600);
       }
+
+      setTimeout(showSecondPhotoAndBuffering, 500);
+
+      document.getElementById("unmuteBtn").addEventListener("click", showSecondPhotoAndBuffering);
+      document.getElementById("playBtn").addEventListener("click", showSecondPhotoAndBuffering);
+      document.addEventListener("click", showSecondPhotoAndBuffering);
     })();
   </script>
 </body>
